@@ -12,6 +12,8 @@ const label = (step: any, loopId?: string) =>
 
 const isPath = (value: string, scriptFile: RegExp) => scriptFile.test(value) || (value.includes("/") && !value.startsWith("{"));
 
+const absolutePath = (value: string) => path.resolve(value).replace(/\/$/, "") + (value.match(/\/\.?$/)?.[0] ?? "");
+
 export const executor = {
   type: "bash",
 
@@ -60,7 +62,7 @@ export const executor = {
 
     const resolvedArgs = (args || [])
       .map((arg: string) => helpers.resolveVariables(arg, variables))
-      .map((arg: string) => (isPath(arg, SCRIPT_ARG) ? path.resolve(process.cwd(), arg) : arg));
+      .map((arg: string) => (isPath(arg, SCRIPT_ARG) ? absolutePath(arg) : arg));
     const fullCommand = [helpers.resolveVariables(command, variables), ...resolvedArgs].join(" ");
     if (isDebug) helpers.debugLog(`Bash step "${step.id}": ${fullCommand}`);
 

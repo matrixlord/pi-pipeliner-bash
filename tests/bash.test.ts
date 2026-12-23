@@ -131,6 +131,15 @@ console.log("\nexecute");
 
   const paths: any = await run([sh({ args: ["sub/file.txt", "plain"] })]);
   assert(paths.steps[0].output === `${path.join(root, "sub", "file.txt")} plain`, "path args become absolute");
+  const ends: any = await run([sh({ args: ["src/", "src/.", "src//", "./", "/tmp/", "/", "/.", "{project:path}/src/"] })]);
+  assert(ends.steps[0].output === `${root}/src/ ${root}/src/. ${root}/src/ ${root}/ /tmp/ / /. ${root}/src/`, "path args keep a / or /. at the end");
+  fs.mkdirSync("from");
+  fs.writeFileSync(path.join("from", "a.txt"), "");
+  fs.mkdirSync("to");
+  await run([sh({ command: "cp -R", args: ["from/.", "to/"] })]);
+  assert(fs.existsSync(path.join("to", "a.txt")), "a folder ending in /. copies its contents");
+  const missing: any = await run([sh({ command: "cp", args: ["from/a.txt", "missing/"] })]);
+  assert(missing.steps[0].exitCode !== 0 && !fs.existsSync("missing"), "a missing target folder ending in / is an error");
   const mixed: any = await run([sh({ args: ["x.py", ".ts", "{a/b}", "/usr/../bin"] })]);
   assert(mixed.steps[0].output === `${path.join(root, "x.py")} .ts {a/b} /bin`, "script names become absolute, a bare extension and {…} stay as they are");
   const names: any = await run([sh({ args: ["a.sh", "b.js", "c.ts", "data.json", "a/{b}"] })]);

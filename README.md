@@ -72,7 +72,7 @@ Every step also accepts the [fields for every step](https://github.com/matrixlor
 - `input` is not passed to the command, and a command that reads stdin waits until the timeout
 - A program started in the background with `&` keeps the step waiting until it ends or the timeout. To avoid this, start it in a script and send its output away: `my-server > /dev/null 2>&1 &`
 - A command that ends in `.sh`, `.py`, `.js` or `.ts`, or contains a `/` and does not start with `{`, is taken as a script file. It must exist in `.pi/scripts/` of the project, in `~/.pi/scripts/`, or at the absolute path you give. Its path cannot contain variables. `{project:path}/tools/run` starts with `{`, so it runs as a normal command
-- An argument that ends in one of these, or contains a `/` and does not start with `{`, is changed to an absolute path in the project folder: `src/a.txt` becomes `<project>/src/a.txt`. This also changes URLs, options such as `--out=src/a`, and text from a variable that contains a `/`. Write URLs and such options inside a script
+- An argument that ends in one of these, or contains a `/` and does not start with `{`, is changed to an absolute path in the project folder: `src/a.txt` becomes `<project>/src/a.txt`, and `src/` becomes `<project>/src/`. This also changes URLs, options such as `--out=src/a`, and text from a variable that contains a `/`. Write URLs and such options inside a script
 - Script files do not work when their full path contains a space. In a path argument, escape the space: `"src/my\\ file.txt"`. Relative path arguments do not work when the path of the project folder contains a space
 
 **Variables**
