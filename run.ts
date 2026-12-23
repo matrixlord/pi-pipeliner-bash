@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 
 const MAX_OUTPUT = 50_000_000;
 
@@ -20,7 +20,15 @@ export function runBash(command: string, timeoutSeconds: number, log?: (line: st
       return kept;
     };
 
-    const proc = spawn(command, [], { cwd: process.cwd(), shell: true });
+    let proc: ChildProcessWithoutNullStreams;
+    try {
+      proc = spawn(command, [], { cwd: process.cwd(), shell: true });
+    } catch (err: any) {
+      if (err.code === "E2BIG") throw err;
+      log?.(`Bash process error: ${err.message}`);
+      resolve({ output: err.message, exitCode: 1 });
+      return;
+    }
 
     proc.stdout.setEncoding("utf8").on("data", (data: string) => {
       stdout += keep("stdout", data);

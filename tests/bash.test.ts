@@ -293,6 +293,16 @@ console.log("\nshell cannot start");
   process.chdir(root);
   assert(result.exitCode === 1 && result.output.includes("ENOENT") && lines[0].startsWith("Bash process error: "), "start error returned as output with exit code 1, and logged");
   assert(!process.getActiveResourcesInfo().includes("Timeout"), "no timer left when the shell cannot start");
+
+  const nul: any = await run([sh({ args: ["a\0b"] }), { ...sh({ args: ["next"] }), id: "after" }]).catch((error) => ({ steps: [], error }));
+  assert(!nul.failed && nul.steps[0]?.exitCode === 1 && nul.steps[0].output.includes("null bytes"), "arg with a NUL character: error message in the output, exit code 1");
+  assert(nul.steps[1]?.output === "next", "pipeline continues after an arg with a NUL character");
+  const nulLines: string[] = [];
+  await runBash("echo a\0b", 5, (line) => nulLines.push(line)).catch(() => {});
+  assert(nulLines.length === 1 && nulLines[0].startsWith("Bash process error: ") && nulLines[0].includes("null bytes"), "NUL character error logged");
+
+  const long: any = await run([sh({ args: ["a".repeat(5_000_000)] })]).catch((error) => error);
+  assert(long.message === "spawn E2BIG", "very long command stops the pipeline");
 }
 
 console.log(`\nResults: ${passed} passed, ${failed} failed`);
