@@ -76,7 +76,7 @@ Every step also accepts the [fields for every step](https://github.com/matrixlor
 - Script files do not work when their full path contains a space. In a path argument, escape the space: `"src/my\\ file.txt"`. Relative path arguments do not work when the path of the project folder contains a space
 
 **Variables**
-- `command` and `args` can contain [variables](https://github.com/matrixlord/pi-pipeliner#variables). A reference to a step that does not exist is an error in `args`, but gives an empty text in `command`
+- `command` and `args` can contain [variables](https://github.com/matrixlord/pi-pipeliner#variables). A misspelled variable or a reference to a step that does not exist is an error in `args`, but gives an empty text in `command`
 - Any `{...}` with a `:` inside is read as a variable, also shell text such as `${NAME:-default}`. Write such commands in a script
 - The shell gets the command and the arguments joined with spaces, without quotes around them. Text from a variable can therefore run as a command. For a model's answer or the user's text, use the [`python`](https://github.com/matrixlord/pi-pipeliner-python) step, which passes arguments unchanged
 
