@@ -172,7 +172,10 @@ console.log("\nexecute");
   assert(env.steps[0].output === "inherited", "command inherits the environment");
 
   const signaled: any = await run([sh({ command: "kill -9 $$" })]);
-  assert(signaled.steps[0].exitCode === 0, "command ended by a signal has exit code 0");
+  assert(signaled.steps[0].exitCode === 0, "shell ended by a signal has exit code 0");
+
+  const signaledProgram: any = await run([sh({ command: "sh -c 'kill -9 $$' && echo ok" })]);
+  assert(signaledProgram.steps[0].exitCode === 137 && signaledProgram.steps[0].output !== "ok", "program ended by a signal has the exit code of the shell, 128 plus the signal number");
 
   const loop: any = await run([{ id: "l", type: "loop", max: 2, outputEscapeCondition: { sh: "ok" }, children: [sh({ args: ["ok"] })] }]);
   assert(!loop.failed && loop.steps[0].iterations === 1, "output ends a loop");

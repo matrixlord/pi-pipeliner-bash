@@ -84,7 +84,7 @@ Every step also accepts the [fields for every step](https://github.com/matrixlor
 - `{stepId:output}` is what the command printed: first stdout, then stderr
 - A command that fails or reaches the timeout does not stop the pipeline. After a timeout, the output is what was printed until then, and programs that the command started, such as the tests behind `npm test`, can keep running
 - A very long command stops the pipeline with the error `spawn E2BIG`. The limit depends on your system, about 1 MB with all arguments on macOS. Let the steps exchange large texts through a file
-- For a step outside a loop, the final report shows the command (for a script file, its full path) and the arguments, with variables not filled in, the exit code and the length of the output. A command ended by a signal, for example a crash, is shown with exit code `0`. `/pipe --debug` logs the filled-in command and the full output of every step
+- For a step outside a loop, the final report shows the command (for a script file, its full path) and the arguments, with variables not filled in, the exit code and the length of the output. If a signal ends the last program of the command, for example in a crash, the exit code is `0` or 128 plus the signal number, such as `137`, depending on the shell and how the command is written. `/pipe --debug` logs the filled-in command and the full output of every step
 
 ## Run the tests
 
