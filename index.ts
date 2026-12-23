@@ -18,6 +18,9 @@ export const executor = {
   validate(step: any, ctx: any) {
     const p = label(step, ctx.loopId);
     if (!step.command || typeof step.command !== "string") return `${p}: missing or invalid command`;
+    if (step.args && (!Array.isArray(step.args) || step.args.some((arg: unknown) => typeof arg !== "string"))) {
+      return `${p}: args must be an array of strings`;
+    }
     if ("timeout" in step && (!Number.isInteger(step.timeout) || step.timeout <= 0)) {
       return `${p}: timeout must be a positive integer`;
     }

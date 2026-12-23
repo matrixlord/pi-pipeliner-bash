@@ -62,7 +62,7 @@ A failed command does not stop the pipeline. Print a text that tells the next st
 | Field | Required | Description |
 |-------|----------|-------------|
 | `command` | yes | Shell command or script file |
-| `args` | no | Array of texts added after the command, separated by spaces |
+| `args` | no | Array of texts added after the command, separated by spaces. Write numbers as texts too: `["5"]` |
 | `timeout` | no | Whole seconds before the step ends and its shell is stopped. Default `120` |
 
 Every step also accepts the [fields for every step](https://github.com/matrixlord/pi-pipeliner#fields-for-every-step): `async`, `persistOnFailure`, `input` and `inputEscapeCondition`.

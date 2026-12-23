@@ -65,6 +65,11 @@ console.log("\nvalidate");
   assert(parse([sh({ args: ["a"], timeout: 45, input: "{s:output}", inputEscapeCondition: "SKIP" })]).success, "step with every optional field accepted");
   assert(parse([sh({ command: undefined })]).error === 'Bash step "sh": missing or invalid command', "missing command rejected");
   assert(parse([sh({ command: 5 })]).error === 'Bash step "sh": missing or invalid command', "non-string command rejected");
+  for (const args of [[5], ["a", null], "a", 5, { a: "b" }]) {
+    assert(parse([sh({ args })]).error === 'Bash step "sh": args must be an array of strings', `args ${JSON.stringify(args)} rejected`);
+    assert(parse(inLoop(sh({ args }))).error === 'Bash step "sh" in loop "l": args must be an array of strings', `args ${JSON.stringify(args)} rejected in a loop`);
+  }
+  assert([undefined, null, false, "", []].every((args) => parse([sh({ args })]).success), "missing or empty args accepted");
   for (const timeout of ["60", 0, -1, 1.5]) {
     assert(parse([sh({ timeout })]).error === 'Bash step "sh": timeout must be a positive integer', `timeout ${JSON.stringify(timeout)} rejected`);
   }
