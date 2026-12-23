@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -303,6 +304,34 @@ console.log("\nshell cannot start");
 
   const long: any = await run([sh({ args: ["a".repeat(5_000_000)] })]).catch((error) => error);
   assert(long.message === "spawn E2BIG", "very long command stops the pipeline");
+}
+
+console.log("\npi quits");
+{
+  const script = `
+    import { ChildProcess } from "node:child_process";
+    import * as fs from "node:fs";
+    import { runBash } from ${JSON.stringify(new URL("../run.ts", import.meta.url).href)};
+    const { kill } = ChildProcess.prototype;
+    let killed = 0;
+    ChildProcess.prototype.kill = function (signal) { killed++; return kill.call(this, signal); };
+    process.on("exit", () => fs.writeFileSync("killed", String(killed)));
+    runBash("sleep 20 > /dev/null 2>&1 & echo $! > server.pid; echo $$ > first.pid; exec sleep 20", 60);
+    runBash("echo $$ > second.pid; exec sleep 20", 60);
+    await runBash("echo done", 60);
+    const written = (name) => fs.existsSync(name) && fs.readFileSync(name, "utf8").endsWith("\\n");
+    while (!["server.pid", "first.pid", "second.pid"].every(written)) await new Promise((resolve) => setTimeout(resolve, 20));
+    process.exit(0);
+  `;
+  const quit = spawnSync(process.execPath, ["--input-type=module", "-e", script], { timeout: 10_000 });
+  const pidIn = (name: string) => Number(fs.readFileSync(path.join(root, name), "utf8"));
+  const pids = [pidIn("first.pid"), pidIn("second.pid")];
+  const stopped = await Promise.all(pids.map(stops));
+  const serverRunning = isRunning(pidIn("server.pid"));
+  for (const pid of [...pids, pidIn("server.pid")]) if (isRunning(pid)) process.kill(pid);
+  assert(quit.status === 0 && stopped.every(Boolean), "every running command stopped");
+  assert(fs.readFileSync(path.join(root, "killed"), "utf8") === "2", "finished commands are not kept");
+  assert(serverRunning, "program started in the background keeps running");
 }
 
 console.log(`\nResults: ${passed} passed, ${failed} failed`);
