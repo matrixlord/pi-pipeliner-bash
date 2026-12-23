@@ -1,0 +1,20 @@
+{
+  "name": "pi-pipeliner-bash",
+  "version": "0.1.0",
+  "description": "Shell command and script step type for the pi-pipeliner extension of the pi coding agent",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "pi-package",
+    "pi",
+    "pi-extension",
+    "pi-coding-agent",
+    "pipeline",
+    "bash"
+  ],
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}
