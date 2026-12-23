@@ -46,7 +46,7 @@ export const executor = {
     const { command, args } = step;
 
     if (isDebug && step.input && step.inputEscapeCondition) {
-      const input = helpers.resolveVariables(step.input, variables);
+      const input = helpers.resolveInput(step.input, variables);
       helpers.debugLog(`Bash step "${step.id}" input: ${JSON.stringify(input)} (${input.length} chars)`);
     }
     const skipped = helpers.checkInputEscape(step, variables);
