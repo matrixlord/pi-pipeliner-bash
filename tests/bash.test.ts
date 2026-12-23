@@ -262,6 +262,25 @@ console.log("\ncharacter split between two chunks");
   assert(lines.includes("[stdout] €") && lines.includes("[stderr] €") && !lines.join("").includes("\uFFFD"), "kept whole in the log");
 }
 
+console.log("\noutput limit");
+{
+  const LIMIT = 50_000_000;
+  const endless: any = await run([sh({ command: "yes", timeout: 3 }), { ...sh({ args: ["next"] }), id: "after" }]);
+  assert(endless.steps[0].timedOut === true && endless.steps[0].output.length === LIMIT, "endless output cut at the limit, step ends at its timeout");
+  assert(!endless.failed && endless.steps[1].output === "next", "pipeline continues after endless output");
+
+  const logged: string[] = [];
+  const long = await runBash("echo first >&2; sleep 0.2; head -c 60000000 /dev/zero | tr '\\0' a; echo last >&2; exit 3", 30, (line) => {
+    if (line.startsWith("[std")) logged.push(line.replace(/^\[std(out|err)\] /, ""));
+  });
+  assert(long.exitCode === 3 && !long.timedOut, "command that prints more than the limit runs to its end");
+  assert(long.output.length === LIMIT - 1 && long.output.endsWith("afirst"), "stdout and stderr share the limit");
+  assert(logged.join("").length === LIMIT - 1 && !logged.includes(""), "only the kept output logged");
+
+  const below = await runBash("head -c 49999999 /dev/zero | tr '\\0' a; printf b", 30);
+  assert(below.output.length === LIMIT && below.output.endsWith("ab"), "output up to the limit kept whole");
+}
+
 console.log("\nshell cannot start");
 {
   const lines: string[] = [];
