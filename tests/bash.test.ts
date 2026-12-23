@@ -236,6 +236,15 @@ console.log("\ndebug log");
   resetDebugLogger();
 }
 
+console.log("\ncharacter split between two chunks");
+{
+  const lines: string[] = [];
+  const split = (fd: number) => `printf '\\342\\202' >&${fd}; sleep 0.2; printf '\\254' >&${fd}`;
+  const result = await runBash(`${split(1)}; ${split(2)}`, 5, (line) => lines.push(line));
+  assert(result.output === "€€", "kept whole in the output");
+  assert(lines.includes("[stdout] €") && lines.includes("[stderr] €") && !lines.join("").includes("\uFFFD"), "kept whole in the log");
+}
+
 console.log("\nshell cannot start");
 {
   const lines: string[] = [];
