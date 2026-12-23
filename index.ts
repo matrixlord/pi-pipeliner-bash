@@ -4,6 +4,7 @@ import { runBash } from "./run.ts";
 import { reportLines } from "./report.ts";
 
 const DEFAULT_TIMEOUT = 120;
+const MAX_TIMEOUT = 2_147_483;
 const SCRIPT_COMMAND = /\.(sh|py|js|ts)$/;
 const SCRIPT_ARG = /^.+\.(sh|py|js|ts)$/;
 
@@ -66,7 +67,7 @@ export const executor = {
     const fullCommand = [helpers.resolveVariables(command, variables), ...resolvedArgs].join(" ");
     if (isDebug) helpers.debugLog(`Bash step "${step.id}": ${fullCommand}`);
 
-    const run = await runBash(fullCommand, step.timeout ?? DEFAULT_TIMEOUT, isDebug ? helpers.debugLog : undefined);
+    const run = await runBash(fullCommand, Math.min(step.timeout ?? DEFAULT_TIMEOUT, MAX_TIMEOUT), isDebug ? helpers.debugLog : undefined);
     if (isDebug) helpers.debugLog(`  output (${run.output.length} chars):\n${run.output}`);
 
     return { stepId: step.id, command, args, ...run, timestamp: Date.now() };

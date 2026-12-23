@@ -212,8 +212,12 @@ console.log("\ntimeout");
   (globalThis as any).setTimeout = (fn: any, ms: any, ...rest: any[]) => { delays.push(ms); return realSetTimeout(fn, ms, ...rest); };
   await run([sh()]);
   await run([sh({ timeout: 45 })]);
+  const largest: any = await run([sh({ command: "sleep 0.5; echo done", timeout: 2147483 })]);
+  const larger: any = await run([sh({ command: "sleep 0.5; echo done", timeout: 2147484 })]);
   globalThis.setTimeout = realSetTimeout;
   assert(delays.includes(120_000) && delays.includes(45_000), "timeout is in seconds and defaults to 120");
+  assert([largest, larger].every((r) => r.steps[0].output === "done" && !r.steps[0].timedOut), "very large timeout does not stop the step at once");
+  assert(delays.filter((ms) => ms === 2_147_483_000).length === 2, "timeout above the maximum counts as the maximum");
   assert(!process.getActiveResourcesInfo().includes("Timeout"), "no timer left once the command ends");
 }
 
