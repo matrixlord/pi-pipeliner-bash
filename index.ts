@@ -51,7 +51,7 @@ export const executor = {
     }
     const skipped = helpers.checkInputEscape(step, variables);
     if (skipped) {
-      if (isDebug) helpers.debugLog(`Bash step "${step.id}" SKIPPED — inputEscapeCondition "${step.inputEscapeCondition}" matched`);
+      if (isDebug) helpers.debugLog(`Bash step "${step.id}" SKIPPED: inputEscapeCondition "${step.inputEscapeCondition}" matched`);
       return { ...skipped, command, args, exitCode: 0 };
     }
 
