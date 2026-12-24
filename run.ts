@@ -4,6 +4,7 @@ const MAX_OUTPUT = 50_000_000;
 
 const liveProcesses = new Set<ChildProcessWithoutNullStreams>();
 
+// Not session_shutdown: pi also sends it on /new, /resume, /fork and /reload, and pipelines keep running then
 process.on("exit", () => {
   for (const proc of liveProcesses) proc.kill();
 });

@@ -13,7 +13,7 @@ pi install npm:pi-pipeliner-bash
 Or from GitHub:
 
 ```bash
-git clone https://github.com/matrixlord/pi-pipeliner-bash ~/.pi/extensions/pipeliner-bash
+git clone https://github.com/matrixlord/pi-pipeliner-bash ~/.pi/agent/extensions/pipeliner-bash
 ```
 
 To install it for one project only, run `pi install -l npm:pi-pipeliner-bash` in the project, or clone it to `.pi/extensions/pipeliner-bash` there.
