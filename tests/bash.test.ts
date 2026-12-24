@@ -5,7 +5,7 @@ import * as path from "node:path";
 import extension, { executor as bashExecutor } from "../index.ts";
 import { runBash } from "../run.ts";
 
-const PIPELINER = path.join(os.homedir(), ".pi", "agent", "extensions", "pipeliner");
+const PIPELINER = path.resolve(import.meta.dirname, "..", "..", "pipeliner");
 const { registerExecutor } = await import(path.join(PIPELINER, "executor", "registry.ts"));
 const { registerBuiltinExecutors } = await import(path.join(PIPELINER, "executor", "builtin", "index.ts"));
 const { executePipeline } = await import(path.join(PIPELINER, "executor", "executor.ts"));
@@ -197,6 +197,21 @@ console.log("\ntimeout");
   const childRunning = child > 0 && isRunning(child);
   if (childRunning) process.kill(child);
   assert(survivor.steps[0].timedOut === true && childRunning, "step ends at the timeout even if a child process keeps running");
+
+  await run([sh({ command: "(sleep 1.5; echo late; touch wrote) & wait", timeout: 1 })]);
+  for (let i = 0; i < 100 && !fs.existsSync("wrote"); i++) await new Promise((resolve) => setTimeout(resolve, 50));
+  assert(fs.existsSync("wrote"), "child process can still print after the timeout");
+
+  const script = `
+    import { runBash } from ${JSON.stringify(new URL("../run.ts", import.meta.url).href)};
+    await runBash("trap '' TERM; sleep 20 & echo $! > child.pid; wait", 1);
+    console.log((await runBash("echo next", 60)).output);
+  `;
+  const ended = spawnSync(process.execPath, ["--input-type=module", "-e", script], { timeout: 10_000, encoding: "utf8" });
+  const left = Number(fs.readFileSync("child.pid", "utf8"));
+  const leftRunning = isRunning(left);
+  if (leftRunning) process.kill(left, "SIGKILL");
+  assert(ended.status === 0 && ended.stdout === "next\n" && leftRunning, "pi can exit after a timeout while a child process keeps running");
 
   const cleaned: any = await run([
     sh({ command: "trap 'touch cleaned; exit' TERM; echo err >&2; echo out; sleep 2 & wait", timeout: 1 }),

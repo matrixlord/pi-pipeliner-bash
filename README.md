@@ -90,8 +90,10 @@ Every step also accepts the [fields for every step](https://github.com/matrixlor
 
 ## Run the tests
 
-```bash
-bash ~/.pi/extensions/pipeliner-bash/run-tests.sh
-```
+The tests run in a git clone, not from the npm install, and need Pipeliner cloned next to it in a folder named `pipeliner`:
 
-The tests need Pipeliner in `~/.pi/agent/extensions/pipeliner`.
+```bash
+git clone https://github.com/matrixlord/pi-pipeliner pipeliner
+git clone https://github.com/matrixlord/pi-pipeliner-bash pipeliner-bash
+bash pipeliner-bash/run-tests.sh
+```
