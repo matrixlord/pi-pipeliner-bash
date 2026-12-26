@@ -6,7 +6,7 @@ export function reportLines(result: any): string[] {
     ];
   }
   const lines = [
-    `Bash Step${result.timedOut ? " (TIMED OUT)" : ""}: ${result.stepId}`,
+    `Bash Step${result.stopped ? " (STOPPED)" : result.timedOut ? " (TIMED OUT)" : ""}: ${result.stepId}`,
     `  Timestamp: ${new Date(result.timestamp).toISOString()}`,
     `  Command: ${result.command}`,
   ];

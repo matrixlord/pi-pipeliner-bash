@@ -83,6 +83,7 @@ Every step also accepts the [fields for every step](https://github.com/matrixlor
 **Output**
 - `{stepId:output}` is what the command printed: first stdout, then stderr. Only the first 50 million characters of both together are kept and logged, and the command keeps running
 - A command that fails or reaches the timeout does not stop the pipeline. After a timeout, the output is what was printed until then, and programs that the command started, such as the tests behind `npm test`, can keep running
+- When you [stop the pipeline](https://github.com/matrixlord/pi-pipeliner#stop-a-pipeline) (Pipeliner 0.1.5 or later), the command and the programs it started end. A program whose shell has already ended keeps running, unless it still prints to the step
 - When you quit pi, the shell of a running step is stopped. Programs that the command started can keep running
 - If the command cannot be started, for example because a variable put a NUL character in it, the pipeline also continues and the output is the error message
 - A very long command stops the pipeline with the error `spawn E2BIG`. The limit depends on your system, about 1 MB with all arguments on macOS. Let the steps exchange large texts through a file

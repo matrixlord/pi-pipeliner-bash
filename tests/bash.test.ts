@@ -353,5 +353,17 @@ console.log("\npi quits");
   assert(serverRunning, "program started in the background keeps running");
 }
 
+console.log("\npipeline is stopped");
+{
+  const stop = new AbortController();
+  setTimeout(() => stop.abort(), 500);
+  const start = Date.now();
+  const step = parse([sh({ command: "sleep 20 & echo $! > child.pid; sleep 20; echo late" })]).pipeline;
+  const result: any = await executePipeline(step, "", base, { signal: stop.signal });
+  assert(result.stopped === true && Date.now() - start < 5000, "step ends at once");
+  assert(await stops(Number(fs.readFileSync(path.join(root, "child.pid"), "utf8"))), "programs that the command started end too");
+  assert(generateReport(result).includes("(STOPPED)"), "report says stopped");
+}
+
 console.log(`\nResults: ${passed} passed, ${failed} failed`);
 process.exit(failed > 0 ? 1 : 0);

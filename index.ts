@@ -67,7 +67,7 @@ export const executor = {
     const fullCommand = [helpers.resolveVariables(command, variables), ...resolvedArgs].join(" ");
     if (isDebug) helpers.debugLog(`Bash step "${step.id}": ${fullCommand}`);
 
-    const run = await runBash(fullCommand, Math.min(step.timeout ?? DEFAULT_TIMEOUT, MAX_TIMEOUT), isDebug ? helpers.debugLog : undefined);
+    const run = await runBash(fullCommand, Math.min(step.timeout ?? DEFAULT_TIMEOUT, MAX_TIMEOUT), isDebug ? helpers.debugLog : undefined, (proc) => helpers.killOnStop?.(proc, ctx.signal));
     if (isDebug) helpers.debugLog(`  output (${run.output.length} chars):\n${run.output}`);
 
     return { stepId: step.id, command, args, ...run, timestamp: Date.now() };
